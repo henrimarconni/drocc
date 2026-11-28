@@ -53,7 +53,6 @@ add_subdirectory(amalgamator)
 add_subdirectory(macromancer)
 add_subdirectory(saulgood)
 add_subdirectory(sgrun)
-add_subdirectory(vole)
 
 add_subdirectory(chu80)
 add_subdirectory(chasm)
