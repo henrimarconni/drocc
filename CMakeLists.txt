@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.32)
-project(drocc C)
+project(drocc LANGUAGES C CXX)
 
 add_library(drocc_warn INTERFACE)
 
@@ -57,5 +57,6 @@ add_subdirectory(sgrun)
 add_subdirectory(chu80)
 add_subdirectory(chasm)
 
-# Tests
 add_subdirectory(macromancer/tests macromancer_tests)
+
+add_subdirectory(skuld)
