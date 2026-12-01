@@ -40,8 +40,8 @@ parse_args(volatile bstr* output_file, InputFIleVec* input_files, IncludeDirVec*
     }
   }
   if (input_files->n == 0) {
-    printf("Error: no files specified\n");
-    exit(-1);
+    printf("Warning: no files specified, exiting\n");
+    exit(0);
   }
 }
 
