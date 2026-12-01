@@ -1,5 +1,4 @@
 #include "core/ce_getopt.h"
-#include "core/cli_diag.h"
 #include "core/fs.h"
 #include "core/srcman.h"
 #include "core/stringdef.h"
@@ -7,21 +6,20 @@
 #include "core/vmem_arena.h"
 #include "macromancer/codegen.h"
 #include "macromancer/mm_arg.h"
-#include "macromancer/mm_diag.h"
 #include "macromancer/parser.h"
 #include <assert.h>
 #include <setjmp.h>
 #include <stdarg.h>
 #include <stdio.h>
 
-static int emit_output(bstr output_path, MMCodegen* c, CLIDiagEngine* clid) {
+static int emit_output(bstr output_path, MMCodegen* c) {
   if (!output_path) {
     printf("%s\n", c->output.get);
     return 0;
   }
   int res = write_out(output_path, c->output.get);
   if (res < 0)
-    clid_throw_diag(clid, MM_CLI_CANNOT_OPEN_FILE_FOR_WRITING, output_path);
+    throw_cli_diag(ERROR, "cannot open file for writing: %s", output_path);
   return 0;
 }
 
@@ -34,11 +32,10 @@ int main(int argc, char** argv) {
   }
 
   // Argument parsing
-  CLIDiagEngine clid = clid_engine_new(mm_diaginfos, __mm_diagtype_len, &onerror);
   bstr confpath = NULL;
   bstr output_path = NULL;
   ExportOverrideVec export_overrides = {};
-  parse_arg(argc, argv, &output_path, &confpath, &export_overrides, &clid);
+  parse_arg(argc, argv, &output_path, &confpath, &export_overrides);
 
   // Setup
   MMParser p;
@@ -58,7 +55,7 @@ int main(int argc, char** argv) {
   MMCodegen c;
   generate_code(&c, &p);
 
-  int res = emit_output(output_path, &c, &clid);
+  int res = emit_output(output_path, &c);
 
   // Cleanup
   vec_destroy(export_overrides);

@@ -1,9 +1,7 @@
 #include "core/ce_getopt.h"
-#include "core/cli_diag.h"
 #include "core/stringdef.h"
 #include "core/strutils.h"
 #include "core/vec.h"
-#include "sgrun/diag.h"
 #include "sgrun/loader.h"
 #include "sgrun/runner.h"
 #include <assert.h>
@@ -11,22 +9,22 @@
 #include <stddef.h>
 #include <stdint.h>
 
-static void parse_test_info(bstr str, int* tests_len, bstr* name, CLIDiagEngine* clid) {
+static void parse_test_info(bstr str, int* tests_len, bstr* name) {
   bstr tests_len_str;
   int res = split_str_inplace(str, ':', name, &tests_len_str);
 
   if (res < 0)
-    clid_throw_diag(clid, SGR_CLI_RUN_FN_INVALID_CMD);
+    throw_cli_diag(ERROR, "invalid run function command: %s", str);
 
   int res2 = parse_int(tests_len, tests_len_str);
 
   if (res2 < 0)
-    clid_throw_diag(clid, SGR_CLI_RUN_FN_INVALID_CMD);
+    throw_cli_diag(ERROR, "invalid run function command: cannot parse int %s", tests_len_str);
 }
 
-void validate_args(SGRunnerOptions* rs, CLIDiagEngine* clid) {
+void validate_args(SGRunnerOptions* rs) {
   if (rs->test_ids.n > 0 && rs->test_libs.n != 0)
-    clid_throw_diag(clid, SGR_CLI_EXTRA_LIB_SPECIFIED);
+    throw_cli_diag(ERROR, "extra libraries specified");
 }
 
 void free_sgrun_opts(SGRunnerOptions* rs) {
@@ -34,7 +32,7 @@ void free_sgrun_opts(SGRunnerOptions* rs) {
   vec_destroy(rs->test_libs);
 }
 
-SGRunnerOptions sg_parse_args(char** argv, CLIDiagEngine* clid) {
+SGRunnerOptions sg_parse_args(char** argv) {
   char ch;
   ParsedOpt popt;
   SGRunnerOptions rs = {0};
@@ -69,12 +67,12 @@ SGRunnerOptions sg_parse_args(char** argv, CLIDiagEngine* clid) {
 
     case 'g': {
       TestNameIDPair p = {0};
-      parse_test_info(popt.s, (int*)&p.id, &p.name, clid);
+      parse_test_info(popt.s, (int*)&p.id, &p.name);
       vec_push(rs.test_ids, p);
       break;
     }
     default:
-      clid_throw_diag(clid, SGR_CLI_INVALID_ARG);
+      throw_cli_diag(ERROR, "invalid cli argument: %c", ch);
     }
   }
 

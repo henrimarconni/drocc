@@ -3,9 +3,7 @@
 
 #include "core/stringbuilder.h"
 #include "core/vmem_arena.h"
-#include <setjmp.h>
 #include "core/srcman.h"
-#include "core/diagnostics.h"
 
 typedef vec(bstr) IncludeDirVec;
 typedef vec(bstr) InputFIleVec;
@@ -16,10 +14,9 @@ typedef struct {
   InputFIleVec files;
   SourceManager* sman;
   VMEMArena* arena;
-  DiagEngine engine;
 } Amalgamator;
 
-StringBuilder amalgamate(Amalgamator* a, jmp_buf* onerror);
+StringBuilder amalgamate(Amalgamator* a);
 void amalgamator_free(Amalgamator* a);
 
 #endif

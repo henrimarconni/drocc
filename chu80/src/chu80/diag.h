@@ -4,17 +4,14 @@
 #include "core/diag_core.h"
 
 #define C80_ERRORS(X)                                                                              \
-  X(C80_ERR_FILE_NOT_FOUND, "File %s not found", DL_ERROR)                                         \
-  X(C80_ERR_INVALID_CHAR, "Invalid character: %c", DL_ERROR)                                       \
-  X(C80_ERR_INVALID_LABEL, "Invaid label: %sv", DL_ERROR)                                          \
-  X(C80_ERR_INVALID_MOV, "Invaid mov with 110B", DL_ERROR)                                         \
-  X(C80_ERR_LARGER_THAN_1_BYTE,                                                                    \
-    "Invalid immediate value: %d, which is larger than 1 byte",                                    \
-    DL_ERROR)                                                                                      \
-  X(C80_ERR_INVALID_INT, "Invalid integer", DL_ERROR)\
-  X(C80_ERR_UNDEFINED_SYMBOL, "Undefined symbol", DL_ERROR)                                        \
-  X(C80_ERR_UNEXPECTED_EXPR, "Unexpected expression", DL_ERROR)                                         \
-  X(C80_ERR_INVALID_REG, "Invalid register", DL_ERROR)
+  X(C80_ERR_INVALID_CHAR, "invalid character: %c", ERROR)                                          \
+  X(C80_ERR_INVALID_LABEL, "invaid label: %sv", ERROR)                                             \
+  X(C80_ERR_INVALID_MOV, "invaid mov with 110B", ERROR)                                            \
+  X(C80_ERR_LARGER_THAN_1_BYTE, "invalid immediate value: %d, which is larger than 1 byte", ERROR) \
+  X(C80_ERR_INVALID_INT, "invalid integer", ERROR)                                                 \
+  X(C80_ERR_UNDEFINED_SYMBOL, "undefined symbol", ERROR)                                           \
+  X(C80_ERR_UNEXPECTED_EXPR, "unexpected expression", ERROR)                                       \
+  X(C80_ERR_INVALID_REG, "invalid register", ERROR)
 
 typedef enum {
 #define X(a, _, __) a,

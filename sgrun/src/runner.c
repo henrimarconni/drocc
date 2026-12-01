@@ -69,10 +69,10 @@ static void sg_test_lib(SGRunnerOptions* rs) {
   rs->success = !rs->success || failed ? false : true;
 }
 
-void execute_args(SGRunnerOptions* rs, CLIDiagEngine* clid) {
+void execute_args(SGRunnerOptions* rs) {
   if (rs->test_ids.n > 0) {
     for (uint32_t i = 0; i < rs->test_ids.n; i++) {
-      sg_load(rs, rs->test_ids.get[i].name, clid);
+      sg_load(rs, rs->test_ids.get[i].name);
       sg_run_test(rs, rs->test_ids.get[i].id);
       sg_unload(&rs->lib);
     }
@@ -80,7 +80,7 @@ void execute_args(SGRunnerOptions* rs, CLIDiagEngine* clid) {
   }
 
   for (uint32_t i = 0; i < rs->test_libs.n; i++) {
-    sg_load(rs, rs->test_libs.get[i], clid);
+    sg_load(rs, rs->test_libs.get[i]);
     sg_test_lib(rs);
     sg_unload(&rs->lib);
   }

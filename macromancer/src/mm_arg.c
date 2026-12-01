@@ -1,26 +1,19 @@
 #include "core/ce_getopt.h"
-#include "core/cli_diag.h"
 #include "core/stringdef.h"
 #include "core/vec.h"
 #include "macromancer/mm_arg.h"
-#include "macromancer/mm_diag.h"
 #include "macromancer/parser.h"
 #include <assert.h>
 #include <stdarg.h>
 #include <stdlib.h>
 
 inline static void handle_arg(
-    char ch,
-    ParsedOpt popt,
-    bstr* output_path,
-    bstr* confpath,
-    ExportOverrideVec* overrides,
-    CLIDiagEngine* clid) {
+    char ch, ParsedOpt popt, bstr* output_path, bstr* confpath, ExportOverrideVec* overrides) {
   switch (ch) {
   case 'o': {
     if (*output_path) {
       vec_destroy(*overrides);
-      clid_throw_diag(clid, MM_CLI_OUTPUT_FLAG_MISUSE, "Output flag can only be used once");
+      throw_cli_diag(ERROR, "output flag can only be used once");
     }
     *output_path = popt.s;
     break;
@@ -38,11 +31,8 @@ inline static void handle_arg(
       str++;
     if (*str == '\0') {
       vec_destroy(*overrides);
-      clid_throw_diag(
-          clid,
-          MM_CLI_INVALID_EXPORT_CMD,
-          "Expected `--export interface=implementation`, found `--export %s`\n",
-          ov.iface);
+      throw_cli_diag(
+          ERROR, "expected `--export interface=implementation`, found `--export %s`\n", ov.iface);
     }
     *str = '\0';
     ov.impl = str + 1;
@@ -53,10 +43,9 @@ inline static void handle_arg(
   case CE_PLAIN_VALUE: {
     if (*confpath) {
       vec_destroy(*overrides);
-      clid_throw_diag(
-          clid,
-          MM_CLI_MULTIPLE_INPUT_FILES,
-          "Input file already specified: %s, cannot overwrite it with: %s\n",
+      throw_cli_diag(
+          ERROR,
+          "input file already specified: %s, cannot overwrite it with: %s",
           *confpath,
           popt.s);
     }
@@ -70,12 +59,7 @@ inline static void handle_arg(
 }
 
 void parse_arg(
-    int argc,
-    char** argv,
-    bstr* output_path,
-    bstr* confpath,
-    ExportOverrideVec* overrides,
-    CLIDiagEngine* clid) {
+    int argc, char** argv, bstr* output_path, bstr* confpath, ExportOverrideVec* overrides) {
   ce_initopt(argc, argv);
   ce_add_meta(
       "macromancer",
@@ -91,9 +75,9 @@ void parse_arg(
   char ch;
   ParsedOpt popt;
   while (ce_getopt(&ch, &popt))
-    handle_arg(ch, popt, output_path, confpath, overrides, clid);
+    handle_arg(ch, popt, output_path, confpath, overrides);
   if (!*confpath) {
     vec_destroy(*overrides);
-    clid_throw_diag(clid, MM_CLI_INPUT_FILE_NOT_SPECIFIED, "Input file not specified\n");
+    throw_cli_diag(ERROR, "input file not specified");
   }
 }

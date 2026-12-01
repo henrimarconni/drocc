@@ -13,11 +13,7 @@ add_library(
   src/clexer_utils.c
   src/diagnostics.c
   src/diag_core.c
-  src/cli_diag.c
   src/strutils.c
-  src/string_interner.c
-  src/signals.c
-  src/bitarr.c
 )
 
 target_link_libraries(

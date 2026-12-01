@@ -31,14 +31,14 @@ void diag_vprintf(bstr str, va_list args) {
 
 void print_diag_intro(DiagLevel level) {
   switch (level) {
-  case DL_ERROR:
-    printf(ERROR_STR);
+  case ERROR:
+    fprintf(stderr, ERROR_STR);
     break;
-  case DL_WARNING:
-    printf(WARN_STR);
+  case WARNING:
+    fprintf(stderr, WARN_STR);
     break;
-  case DL_NOTE:
-    printf(NOTE_STR);
+  case NOTE:
+    fprintf(stderr, NOTE_STR);
     break;
   }
 }

@@ -1,19 +1,17 @@
 #include "core/ce_getopt.h"
-#include "core/signals.h"
-#include "sgrun/diag.h"
 #include "sgrun/loader.h"
 #include "sgrun/runner.h"
 #include <setjmp.h>
-#include <stdio.h>
+#include <signal.h>
 #include <stdlib.h>
 
-static void handler(int sig) {
-  printf("sgrun: caught signal %d", sig);
-  exit(1);
-}
+static void handler(int sig) { throw_cli_diag(ERROR, "sgrun: caught signal %d", sig); }
 
 int main(int argc, char** argv) {
-  register_crash_handlers(handler);
+  int std_signals[] = {SIGINT, SIGILL, SIGABRT, SIGFPE, SIGSEGV, SIGTERM};
+  for (int i = 0; i < 6; i++)
+    signal(std_signals[i], handler);
+
   ce_initopt(argc, argv);
   ce_add_meta("sgrun", "SaulGood Test Runner", "./sgrun libtest1.so libtest2.so");
   ce_addopt("help", 'h', 0, "Print help");
@@ -30,11 +28,9 @@ int main(int argc, char** argv) {
     ce_printhelp();
     exit(-1);
   }
-  CLIDiagEngine clid = clid_engine_new(sgr_diaginfos, __sgr_diaginfos_len, &onerror);
-
-  rs = sg_parse_args(argv, &clid);
-  validate_args(&rs, &clid);
-  execute_args(&rs, &clid);
+  rs = sg_parse_args(argv);
+  validate_args(&rs);
+  execute_args(&rs);
 
   free_sgrun_opts(&rs);
 }

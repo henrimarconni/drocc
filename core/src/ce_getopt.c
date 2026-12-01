@@ -1,6 +1,7 @@
 #include "core/ce_getopt.h"
 #include "core/strutils.h"
 #include <assert.h>
+#include <stdarg.h>
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -43,6 +44,29 @@ static int ce_translate(char ch) {
 }
 
 static bool is_opt_empty(const Opt* opt) { return opt->shorthand == 0 && opt->longhand == NULL; }
+
+[[noreturn]] void throw_cli_diag(DiagLevel lvl, const char* msg, ...) {
+  va_list l;
+  va_start(l, msg);
+  fputs(ce_data.name, stderr);
+  fputc(':', stderr);
+  print_diag_intro(lvl);
+  vfprintf(stderr, msg, l);
+  fputc('\n', stderr);
+  va_end(l);
+  exit(-1);
+}
+
+void print_cli_diag(DiagLevel lvl, const char* msg, ...) {
+  va_list l;
+  va_start(l, msg);
+  fputs(ce_data.name, stderr);
+  fputc(':', stderr);
+  print_diag_intro(lvl);
+  vfprintf(stderr, msg, l);
+  fputc('\n', stderr);
+  va_end(l);
+}
 
 static Opt* get_opt(char ch) {
   int idx = ce_translate(ch);

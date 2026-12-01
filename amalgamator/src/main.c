@@ -3,7 +3,6 @@
 #include "core/stringbuilder.h"
 #include "core/vec.h"
 #include "core/vmem_arena.h"
-#include <setjmp.h>
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -72,18 +71,13 @@ int main(int argc, char** argv) {
   parse_args(&output_file, &a.files, &a.idirs);
 
   a.arena = vmarena_new(128 * 1024);
-  jmp_buf onerror;
+  StringBuilder output = amalgamate(&a);
 
-  if (setjmp(onerror) == 0) {
-
-    StringBuilder output = amalgamate(&a, &onerror);
-
-    if (output.get) {
-      if (output_file)
-        write_out(output_file, output);
-      else
-        printf("%s", output.get);
-    }
+  if (output.get) {
+    if (output_file)
+      write_out(output_file, output);
+    else
+      printf("%s", output.get);
   }
   amalgamator_free(&a);
   return 0;

@@ -1,12 +1,11 @@
-#include "core/cli_diag.h"
+#include "core/ce_getopt.h"
 #include "platf_loader.h"
 #include "sgrun/capture.h"
-#include "sgrun/diag.h"
 #include "sgrun/loader.h"
 #include "sgrun/runner.h"
 #include <stdint.h>
 
-void sg_load(SGRunnerOptions* rs, bstr name, CLIDiagEngine* clid) {
+void sg_load(SGRunnerOptions* rs, bstr name) {
   void* handle = sgdl_load(name);
   if (!handle)
     goto throw;
@@ -33,7 +32,7 @@ void sg_load(SGRunnerOptions* rs, bstr name, CLIDiagEngine* clid) {
   return;
 
   throw : sgdl_error();
-  clid_throw_diag(clid, SGR_CLI_CANNOT_OPEN_TEST_LIB, name);
+  throw_cli_diag(ERROR, "cannot open test library: %s", name);
 }
 
 void sg_unload(SGTestLib* lib) { sgdl_unload(lib->handle); }

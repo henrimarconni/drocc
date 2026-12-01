@@ -12,9 +12,9 @@
 #include <stddef.h>
 #include <stdio.h>
 
-#define ERROR_STR ANSI_RED "Error: " ANSI_RESET
-#define WARN_STR ANSI_YELLOW "Error: " ANSI_RESET
-#define NOTE_STR ANSI_BLUE "Note: " ANSI_RESET
+#define ERROR_STR ANSI_RED "error: " ANSI_RESET
+#define WARN_STR ANSI_YELLOW "warn: " ANSI_RESET
+#define NOTE_STR ANSI_BLUE "note: " ANSI_RESET
 
 /**
   Format specifiers X-macro, containing all the format specifiers
@@ -26,9 +26,9 @@
   X("%c", putchar, int)
 
 typedef enum {
-  DL_NOTE,
-  DL_WARNING,
-  DL_ERROR,
+  NOTE,
+  WARNING,
+  ERROR,
 } DiagLevel;
 
 /**

@@ -1,5 +1,5 @@
-#include "amal_diag.h"
 #include "amalgamate.h"
+#include "core/ce_getopt.h"
 #include "core/clexer_utils.h"
 #include "core/diagnostics.h"
 #include "core/scanner.h"
@@ -77,7 +77,7 @@ static SrcScanner include(Amalgamator* a, bstr fname) {
     vmarena_mark_reset(a->arena, mark);
   }
 
-  throw_diag(&a->engine, NULL_SPAN, AMAL_ERR_FILE_NOT_FOUND, fname);
+  throw_cli_diag(ERROR, "included file not found: %s", fname);
 }
 
 // TODO: Skip strings while processing
@@ -129,16 +129,15 @@ static void append_processed(Amalgamator* a, SrcScanner* scanner) {
   append_sv(&a->output, span_sv(a->sman, span));
 }
 
-StringBuilder amalgamate(Amalgamator* a, jmp_buf* onerror) {
+StringBuilder amalgamate(Amalgamator* a) {
   a->sman = sman_new();
-  a->engine = new_engine(amal_diaginfos, __amal_diaginfos_len, a->sman, onerror);
 
   for (size_t i = 0; i < a->files.n; i++) {
     bstr fname = a->files.get[i];
     SrcScanner scanner;
 
     if (!sman_open(&scanner, a->sman, fname))
-      throw_diag(&a->engine, NULL_SPAN, AMAL_ERR_FILE_NOT_FOUND, fname);
+      throw_cli_diag(ERROR, "input file not found: %s", fname);
 
     append_processed(a, &scanner);
   }

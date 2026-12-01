@@ -11,6 +11,7 @@
 #include "core/stringdef.h"
 #include <stdbool.h>
 #include <stddef.h>
+#include "core/diag_core.h"
 
 #define CE_PLAIN_VALUE -1
 
@@ -66,5 +67,8 @@ void ce_addopt(bstr longhand, char shorthand, char val_format, bstr desc);
 */
 bool ce_getopt(char* ch, ParsedOpt* popt);
 void ce_printhelp(void);
+
+[[noreturn]] void throw_cli_diag(DiagLevel lvl, const char* msg, ...) __attribute__((format(printf, 2, 3)));
+void print_cli_diag(DiagLevel lvl, const char* msg, ...) __attribute__((format(printf, 2, 3)));
 
 #endif

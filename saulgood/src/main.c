@@ -1,5 +1,4 @@
 #include "core/ce_getopt.h"
-#include "core/cli_diag.h"
 #include "core/fs.h"
 #include "core/srcman.h"
 #include "core/stringdef.h"
@@ -7,14 +6,13 @@
 #include "core/vmem_arena.h"
 #include "saulgood/codegen.h"
 #include "saulgood/parser.h"
-#include "saulgood/sg_diag.h"
 #include <assert.h>
 #include <setjmp.h>
 #include <stdio.h>
 
 typedef enum { SGCLI_INVALID_ARG = -1, SGCLI_FILE_DOESNT_EXIST = -2 } SGCLIError;
 
-static void parse_args(bstr* outfile, InputFiles* files, CLIDiagEngine* clid) {
+static void parse_args(bstr* outfile, InputFiles* files) {
   char ch;
   ParsedOpt popt;
   while (ce_getopt(&ch, &popt)) {
@@ -32,21 +30,21 @@ static void parse_args(bstr* outfile, InputFiles* files, CLIDiagEngine* clid) {
       break;
     }
     default:
-      clid_throw_diag(clid, SGCLI_INVALID_ARG, "Invalid argument %c", ch);
+      throw_cli_diag(ERROR, "invalid argument: %c", ch);
     }
   }
   if (files->n == 0)
     exit(0);
 }
 
-static int emit_output(SGCodegen* c, bstr outfile, CLIDiagEngine* clid) {
+static int emit_output(SGCodegen* c, bstr outfile) {
   if (!outfile) {
     printf("%s\n", c->output.get);
     return 0;
   }
   int res = write_out(outfile, c->output.get);
   if (res < 0)
-    clid_print_diag(clid, SG_CLI_CANNOT_OPEN_FILE_FOR_WRITING, outfile);
+    throw_cli_diag(ERROR, "cannot open file for writing: %s", outfile);
   return 0;
 }
 
@@ -62,11 +60,10 @@ int main(int argc, char** argv) {
     return -1;
   }
 
-  CLIDiagEngine clid = clid_engine_new(sg_diaginfos, __sg_diagtype_len, &onerror);
   InputFiles files = {};
   bstr outfile = NULL;
 
-  parse_args(&outfile, &files, &clid);
+  parse_args(&outfile, &files);
 
   SourceManager* sman = sman_new();
   VMEMArena* arena = vmarena_new(128 * 1024);
@@ -77,7 +74,7 @@ int main(int argc, char** argv) {
   if (setjmp(onerror) == 0) {
     parse_files(&state, sman, files, &onerror);
     generate_code(&c, &state);
-    emit_output(&c, outfile, &clid);
+    emit_output(&c, outfile);
   }
   codegen_destroy(&c);
   parser_free(&state);

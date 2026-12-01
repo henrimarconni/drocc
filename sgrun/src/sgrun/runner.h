@@ -1,7 +1,6 @@
 #ifndef SG_RUNNER_H
 #define SG_RUNNER_H
 
-#include "core/cli_diag.h"
 #include "core/stringdef.h"
 #include "core/vec.h"
 #include "loader.h"
@@ -28,8 +27,8 @@ typedef struct SGRunnerOptions {
 } SGRunnerOptions;
 
 void free_sgrun_opts(SGRunnerOptions* rs);
-SGRunnerOptions sg_parse_args(char** argv, CLIDiagEngine* clid);
-void validate_args(SGRunnerOptions* rs, CLIDiagEngine* clid);
-void execute_args(SGRunnerOptions* rs, CLIDiagEngine* clid);
+SGRunnerOptions sg_parse_args(char** argv);
+void validate_args(SGRunnerOptions* rs);
+void execute_args(SGRunnerOptions* rs);
 
 #endif
