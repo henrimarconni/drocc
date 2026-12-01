@@ -1,14 +1,12 @@
 #include "amalgamate.h"
 #include "core/ce_getopt.h"
 #include "core/clexer_utils.h"
-#include "core/diagnostics.h"
 #include "core/scanner.h"
 #include "core/span.h"
 #include "core/srcman.h"
 #include "core/stringbuilder.h"
 #include "core/vec.h"
 #include "core/vmem_arena.h"
-#include <setjmp.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
