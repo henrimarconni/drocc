@@ -25,12 +25,12 @@ static void skip_comment(SrcScanner* file) {
 }
 
 static void skip_unwanted(SrcScanner* file) {
-  uint32_t last_id;
-  do {
-    last_id = file->id;
-    skip_comment(file);
+  while (true) {
     skip_space(file);
-  } while (file->id != last_id && peekch(file) != EOF);
+    if (peekch(file) != '#')
+      break;
+    skip_comment(file);
+  }
 }
 
 static SGToken tok_block(DiagEngine* engine, TestFile* file) {
