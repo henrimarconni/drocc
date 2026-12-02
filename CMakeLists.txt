@@ -3,6 +3,7 @@ project(drocc LANGUAGES C CXX)
 
 add_library(drocc_warn INTERFACE)
 
+set(CMAKE_C_STANDARD 23)
 target_compile_features(drocc_warn INTERFACE c_std_23)
 
 set(gcc_clang_warnings

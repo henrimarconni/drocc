@@ -50,8 +50,9 @@ static int emit_output(SGCodegen* c, bstr outfile) {
 
 int main(int argc, char** argv) {
   ce_initopt(argc, argv);
+  ce_add_meta("saulgood", "A clever C/C++ unit testing dsl", "./saulgood unittest.test -o out.c");
   ce_addopt("output", 'o', 's', "Specify output file");
-  ce_addopt("directoy", 'd', 's', "Walks a directory and amalgamates all tests together");
+  ce_addopt("directory", 'd', 's', "Walks a directory and amalgamates all tests together");
   ce_addopt("help", 'h', 0, "Print help message");
 
   jmp_buf onerror;
@@ -60,17 +61,17 @@ int main(int argc, char** argv) {
     return -1;
   }
 
-  InputFiles files = {};
+  InputFiles files = {0};
   bstr outfile = NULL;
 
   parse_args(&outfile, &files);
 
   SourceManager* sman = sman_new();
   VMEMArena* arena = vmarena_new(128 * 1024);
-  ParserState state = {};
+  ParserState state = {0};
   state.arena = arena;
 
-  SGCodegen c = {};
+  SGCodegen c = {0};
   if (setjmp(onerror) == 0) {
     parse_files(&state, sman, files, &onerror);
     generate_code(&c, &state);

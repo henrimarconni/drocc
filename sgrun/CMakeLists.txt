@@ -62,6 +62,7 @@ target_link_libraries(
 # Example test
 saulgood_add_tests(
   TARGET saulgood
+  LANGUAGE C
   FILES 
     tests/test1.test
 )

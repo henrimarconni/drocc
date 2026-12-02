@@ -30,9 +30,6 @@ static GetoptData ce_data = {
     .opts = {{0}},
 };
 
-/*
-  Maps [a..z], [A..Z], and [0..9] to array index [0..61]
-*/
 static int ce_translate(char ch) {
   if (ch >= 'a' && ch <= 'z')
     return ch - 'a';
@@ -49,7 +46,7 @@ static bool is_opt_empty(const Opt* opt) { return opt->shorthand == 0 && opt->lo
   va_list l;
   va_start(l, msg);
   fputs(ce_data.name, stderr);
-  fputc(':', stderr);
+  fputs(": ", stderr);
   print_diag_intro(lvl);
   vfprintf(stderr, msg, l);
   fputc('\n', stderr);
@@ -61,7 +58,7 @@ void print_cli_diag(DiagLevel lvl, const char* msg, ...) {
   va_list l;
   va_start(l, msg);
   fputs(ce_data.name, stderr);
-  fputc(':', stderr);
+  fputs(": ", stderr);
   print_diag_intro(lvl);
   vfprintf(stderr, msg, l);
   fputc('\n', stderr);
@@ -89,14 +86,10 @@ void ce_initopt(int argc, char** argv) {
 
 void ce_addopt(bstr longhand, char shorthand, char val_format, bstr desc) {
   Opt* opt = get_opt(shorthand);
-  if (!opt) {
-    printf("Error: shorthand isn't an alphanumeric character\n");
-    abort();
-  }
-  if (!is_opt_empty(opt)) {
-    printf("Error: shorthand '%c' already exists\n", shorthand);
-    abort();
-  }
+  if (!opt)
+    throw_cli_diag(ERROR, "shorthand isn't an alphanumeric character");
+  if (!is_opt_empty(opt))
+    throw_cli_diag(ERROR, "shorthand '%c' already exists", shorthand);
   *opt = (Opt){longhand, shorthand, val_format, desc};
 }
 
@@ -127,8 +120,9 @@ static void parse_opt(const Opt* opt, ParsedOpt* popt) {
   }
 
   if (ce_data.curr == ce_data.argc) {
-    printf(
-        "Error: Expected value of type %c, found nothing in option --%s\n",
+    throw_cli_diag(
+        ERROR,
+        "expected value of type %c, found nothing in option --%s",
         opt->val_format,
         opt->longhand);
     exit(-1);
@@ -148,16 +142,18 @@ static void parse_opt(const Opt* opt, ParsedOpt* popt) {
     break;
   }
   default: {
-    printf("Invalid value specifier: %c\n", opt->val_format);
+    throw_cli_diag(ERROR, "invalid value specifier: %c", opt->val_format);
     abort();
   }
   }
 }
 
 bool ce_getopt(char* ch, ParsedOpt* popt) {
-  *popt = (ParsedOpt){};
+  assert(ce_data.name && "ce_add_meta() not called");
+
+  *popt = (ParsedOpt){0};
   if (!ce_data.argv || !ce_data.argc) {
-    printf("Error: use ce_initopt before ce_getopt\n");
+    throw_cli_diag(ERROR, "use ce_initopt before ce_getopt");
     abort();
   }
   if (ce_data.curr == ce_data.argc)
@@ -165,6 +161,7 @@ bool ce_getopt(char* ch, ParsedOpt* popt) {
 
   bstr str = ce_data.argv[ce_data.curr++];
 
+  // arg doesn't start with '-' or is a lone '-'
   if (str[0] != '-' || strcmp(str, "-") == 0) {
     *ch = CE_PLAIN_VALUE;
     popt->s = str;
@@ -172,22 +169,19 @@ bool ce_getopt(char* ch, ParsedOpt* popt) {
   }
 
   size_t len = strlen(str);
+  // arg starts with '-' and len == 2 (shorthand)
   if (len == 2) {
     char shorthand = str[1];
     Opt* opt = get_opt(shorthand);
-    if (!opt) {
-      printf("Error: invalid argument: -%c\n", shorthand);
-      exit(-1);
-    }
+    if (!opt || is_opt_empty(opt))
+      throw_cli_diag(ERROR, "invalid argument: -%c", shorthand);
     *ch = shorthand;
     parse_opt(opt, popt);
     return true;
   }
 
-  if (str[1] != '-') {
-    printf("Error: Unexpected option `%s`\n", str);
-    exit(-1);
-  }
+  if (str[1] != '-')
+    throw_cli_diag(ERROR, "unexpected option `%s`", str);
 
   for (size_t i = 0; i < MAX_OPTS; i++) {
     Opt* opt = &ce_data.opts[i];
@@ -198,6 +192,6 @@ bool ce_getopt(char* ch, ParsedOpt* popt) {
     }
   }
 
-  printf("Error: Unknown argument %s\n", str);
+  throw_cli_diag(ERROR, "unknown argument: `%s`", str);
   exit(-1);
 }

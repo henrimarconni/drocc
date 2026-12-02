@@ -6,6 +6,8 @@
 #include <stdint.h>
 
 void sg_load(SGRunnerOptions* rs, bstr name) {
+  // clear previous errors
+  sgdl_error();
   void* handle = sgdl_load(name);
   if (!handle)
     goto throw;

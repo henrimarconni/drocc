@@ -1,0 +1,7 @@
+$c {
+  #include "Support/Arena.h"
+}
+$test "Arena test 1" : arena(ar1) {
+  silc::ArenaAllocator alloc;
+  alloc.allocate(12, 8);
+}

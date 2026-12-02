@@ -34,3 +34,4 @@ option(LLVM_ENABLE_EH "Build with C++ exception handling" OFF)
 
 add_subdirectory(lib)
 add_subdirectory(driver)
+add_subdirectory(tests)

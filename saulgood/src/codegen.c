@@ -1,3 +1,4 @@
+#include "core/ce_getopt.h"
 #include "core/stringbuilder.h"
 #include "core/stringdef.h"
 #include "core/vec.h"
@@ -15,18 +16,18 @@ static void appendf(StringBuilder* b, bstr fstr, ...) {
       vec_push(*b, *(fstr++));
     else {
       switch (*++fstr) {
-      case 's':
+      case 's': {
         append_sv(b, va_arg(args, StringView));
         break;
-      case 'd':
+      }
+      case 'd': {
         char buf[32];
         snprintf(buf, sizeof(buf), "%d", va_arg(args, int));
         append_str(b, buf);
         break;
+      }
       default:
-        printf("Invalid specifier: %c\n", *fstr);
-        fflush(stdout);
-        assert(false && "Invalid format specifier");
+        throw_cli_diag(ERROR, "unreachable: invalid specifier: %c\n", *fstr);
       }
       fstr++;
     }
@@ -35,10 +36,10 @@ static void appendf(StringBuilder* b, bstr fstr, ...) {
 }
 
 static void gen_from_test(SGCodegen* c, Test* test) {
-  appendf(&c->output, "\n// %s : %s\nvoid %s(void);\n", test->desc.sv, test->group.sv,
+  appendf(&c->output, "\n// %s : %s\nEXTERN_C void %s(void);\n", test->desc.sv, test->group.sv,
           test->name.sv);
-  appendf(&c->output, "\n// %s : %s\nvoid %s(void) {%s}\n", test->desc.sv, test->group.sv,
-          test->name.sv, test->body.sv);
+  appendf(&c->output, "\n// %s : %s\nEXPORT_API void %s(void) {%s}\n", test->desc.sv,
+          test->group.sv, test->name.sv, test->body.sv);
   c->test_len++;
 }
 
@@ -59,19 +60,18 @@ static void gen_from_file(SGCodegen* c, TestFile* file) {
 }
 
 static void declare_test_list(SGCodegen* c, ParserState* state) {
-  // Declare list of tests
-  append_str(&c->output, "struct SGTest saulgood_tests[] = {\n");
+  append_str(&c->output, "\nEXPORT_API struct SGTest saulgood_tests[] = {\n");
   for (size_t i = 0; i < state->files.n; i++) {
     TestFile file = state->files.get[i];
     for (size_t j = 0; j < file.nodes.n; j++) {
       SGCodegenNode node = file.nodes.get[j];
       if (node.type == CG_CBLOCK)
         continue;
-      appendf(&c->output, "{\"%s\", \"%s\", %s, &%s},", node.test.name.sv, node.test.group.sv,
+      appendf(&c->output, "  {\"%s\", \"%s\", %s, &%s},\n", node.test.name.sv, node.test.group.sv,
               node.test.desc.sv, node.test.name.sv);
     }
   }
-  append_str(&c->output, "\n};\n");
+  append_str(&c->output, "};\n");
 }
 
 // #embed doesnt null terminate
@@ -82,18 +82,16 @@ char runner_api_code[] = {
 void generate_code(SGCodegen* c, ParserState* state) {
   c->test_len = 0;
 
-  // Add runner header
   append_str(&c->output, runner_api_code);
-  append_str(&c->output, "\n#include <stdint.h>\n");
 
-  // Generate tests
   for (size_t i = 0; i < state->files.n; i++)
     gen_from_file(c, &state->files.get[i]);
 
+  append_str(&c->output, "\n#ifdef __cplusplus\nextern \"C\" {\n#endif\n");
   declare_test_list(c, state);
+  appendf(&c->output, "\nEXPORT_API uint32_t sg_test_len = %d;\n", c->test_len);
+  append_str(&c->output, "\n#ifdef __cplusplus\n}\n#endif\n");
 
-  // Declare number of tests
-  appendf(&c->output, "const uint32_t sg_test_len = %d;\n", c->test_len);
   append_ch(&c->output, '\0');
 }
 

@@ -1,13 +1,26 @@
 #ifndef SG_RUNNER_API_H
 #define SG_RUNNER_API_H
 
+#include <stdint.h>
 #include <stdio.h>
+
+#ifdef __cplusplus
+#define EXTERN_C extern "C"
+#else
+#define EXTERN_C
+#endif
+
+#if defined(_WIN32)
+#define EXPORT_API __declspec(dllexport)
+#else
+#define EXPORT_API __attribute__((visibility("default")))
+#endif
 
 struct SGTest {
   const char* name;
   const char* group;
   const char* desc;
-  void (*fn)();
+  void (*fn)(void);
 };
 
 typedef struct {
@@ -23,7 +36,7 @@ typedef struct {
 } SGRuntime;
 
 #ifndef SG_RUNNER_DEV
-SGRuntime saulg;
+EXPORT_API SGRuntime saulg = {0, 0, 0};
 #endif
 
 #endif

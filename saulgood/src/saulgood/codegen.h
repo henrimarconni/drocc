@@ -4,7 +4,6 @@
 #include "saulgood/parser.h"
 #include "core/stringbuilder.h"
 
-
 typedef struct {
   StringBuilder output;
   size_t test_len;

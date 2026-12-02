@@ -5,7 +5,7 @@
 #include <signal.h>
 #include <stdlib.h>
 
-static void handler(int sig) { throw_cli_diag(ERROR, "sgrun: caught signal %d", sig); }
+static void handler(int sig) { throw_cli_diag(ERROR, "caught signal %d", sig); }
 
 int main(int argc, char** argv) {
   int std_signals[] = {SIGINT, SIGILL, SIGABRT, SIGFPE, SIGSEGV, SIGTERM};
