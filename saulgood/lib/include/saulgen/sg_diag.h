@@ -8,7 +8,8 @@
   X(SG_ERR_UNEXPECTED_EOF, "Unexpected End-Of-File", ERROR)                                        \
   X(SG_ERR_UNEXPECTED_TOK, "Expected `%sv`, found `%sv`", ERROR)                                   \
   X(SG_ERR_UNEXPECTED_CHAR, "Unexpected character: `%sv` found", ERROR)                            \
-  X(SG_ERR_UNEXPECTED_KEYW, "Unexpected keyword `%sv`, expected one of `$c` or `$test`", ERROR)
+  X(SG_ERR_UNEXPECTED_KEYW, "Unexpected keyword `%sv`, expected one of `$c` or `$test`", ERROR)    \
+  X(SG_ERR_NEWLINE_AFTER_BLOCK, "Newline is necessary just after a block `{` start", ERROR)
 
 typedef enum {
 #define X(a, _, __) a,

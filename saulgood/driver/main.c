@@ -4,8 +4,8 @@
 #include "core/stringdef.h"
 #include "core/vec.h"
 #include "core/vmem_arena.h"
-#include "saulgood/codegen.h"
-#include "saulgood/parser.h"
+#include "saulgen/codegen.h"
+#include "saulgen/parser.h"
 #include <assert.h>
 #include <setjmp.h>
 #include <stdio.h>

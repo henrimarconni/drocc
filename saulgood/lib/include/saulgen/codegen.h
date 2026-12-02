@@ -1,11 +1,13 @@
 #ifndef CODEGEN_H
 #define CODEGEN_H
 
-#include "saulgood/parser.h"
+#include "core/srcman.h"
+#include "saulgen/parser.h"
 #include "core/stringbuilder.h"
 
 typedef struct {
   StringBuilder output;
+  SourceManager* sman;
   size_t test_len;
 } SGCodegen;
 

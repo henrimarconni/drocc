@@ -65,6 +65,14 @@ void skip_space(SrcScanner* scanner) {
   }
 }
 
+void skip_space_except_newlines(SrcScanner* scanner) {
+  int ch = peekch(scanner);
+  while (ch != EOF && isspace(ch) && ch != '\n') {
+    nextch(scanner);
+    ch = peekch(scanner);
+  }
+}
+
 Span span_begin(SrcScanner* scanner) {
   Span span = {.offset = scanner->id, .len = 0, .srcid = scanner->srcid};
   return span;

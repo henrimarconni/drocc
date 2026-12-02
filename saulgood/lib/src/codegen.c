@@ -1,9 +1,10 @@
 #include "core/ce_getopt.h"
+#include "core/srcman.h"
 #include "core/stringbuilder.h"
 #include "core/stringdef.h"
 #include "core/vec.h"
-#include "saulgood/codegen.h"
-#include "saulgood/parser.h"
+#include "saulgen/codegen.h"
+#include "saulgen/parser.h"
 #include <assert.h>
 #include <stdarg.h>
 #include <stdio.h>
@@ -36,16 +37,20 @@ static void appendf(StringBuilder* b, bstr fstr, ...) {
 }
 
 static void gen_from_test(SGCodegen* c, Test* test) {
+  SMSpanInfo info = sman_info(c->sman, test->name.span);
   appendf(&c->output, "\n// %s : %s\nEXTERN_C void %s(void);\n", test->desc.sv, test->group.sv,
           test->name.sv);
-  appendf(&c->output, "\n// %s : %s\nEXPORT_API void %s(void) {%s}\n", test->desc.sv,
-          test->group.sv, test->name.sv, test->body.sv);
+  appendf(&c->output, "#line %d\n", info.row);
+  appendf(&c->output, "EXPORT_API void %s(void) {%s}\n", test->name.sv, test->body.sv);
   c->test_len++;
 }
 
 static void gen_from_node(SGCodegen* c, SGCodegenNode* node) {
   switch (node->type) {
   case CG_CBLOCK:
+    SMSpanInfo info = sman_info(c->sman, node->c_code.span);
+    // $c { 's line no = info.row, actual code line no = info.row + 1
+    appendf(&c->output, "\n#line %d", info.row + 1);
     append_sv(&c->output, node->c_code.sv);
     break;
   case CG_TEST:
@@ -80,6 +85,7 @@ char runner_api_code[] = {
     , '\0'};
 
 void generate_code(SGCodegen* c, ParserState* state) {
+  c->sman = state->sman;
   c->test_len = 0;
 
   append_str(&c->output, runner_api_code);

@@ -55,6 +55,7 @@ typedef struct {
   vec(TestFile) files;
   DiagEngine engine;
   VMEMArena* arena;
+  SourceManager* sman;
 } ParserState;
 
 

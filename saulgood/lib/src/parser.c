@@ -5,8 +5,8 @@
 #include "core/srcman.h"
 #include "core/stringdef.h"
 #include "core/vec.h"
-#include "saulgood/parser.h"
-#include "saulgood/sg_diag.h"
+#include "saulgen/parser.h"
+#include "saulgen/sg_diag.h"
 #include <ctype.h>
 #include <setjmp.h>
 #include <stddef.h>
@@ -36,6 +36,14 @@ static void skip_unwanted(SrcScanner* file) {
 static SGToken tok_block(DiagEngine* engine, TestFile* file) {
   nextch(&file->scanner); // skip {
   Span span = span_begin(&file->scanner);
+  skip_space_except_newlines(&file->scanner);
+
+  // To simplify line tracking
+  if (peekch(&file->scanner) != '\n') {
+    span_end(&span, &file->scanner);
+    printf("DUH: `%c`\n", peekch(&file->scanner));
+    throw_diag(engine, span, SG_ERR_NEWLINE_AFTER_BLOCK);
+  }
 
   int depth = 1;
   while (depth > 0) {
@@ -128,7 +136,7 @@ static SGToken expect_tok(DiagEngine* engine, TestFile* file, SGTokenType type) 
 }
 
 static void parse_cblock(DiagEngine* engine, TestFile* file) {
-  SGCodegenNode node = {};
+  SGCodegenNode node = {0};
   SGToken block = expect_tok(engine, file, TOK_BLOCK);
   node.c_code = block;
   node.type = CG_CBLOCK;
@@ -137,7 +145,7 @@ static void parse_cblock(DiagEngine* engine, TestFile* file) {
 
 // Syntax: $test "description" : TestGroup(test_name) {...}
 static void parse_test(DiagEngine* engine, TestFile* file) {
-  SGCodegenNode node = {};
+  SGCodegenNode node = {0};
   node.type = CG_TEST;
 
   node.test.desc = expect_tok(engine, file, TOK_STR);
@@ -171,6 +179,7 @@ static void parse_file(ParserState* state, TestFile* file) {
 }
 
 void parse_files(ParserState* state, SourceManager* sman, InputFiles files, jmp_buf* onerror) {
+  state->sman = sman;
   state->engine = new_engine(sg_diaginfos, __sg_diagtype_len, sman, onerror);
 
   for (size_t i = 0; i < files.n; i++) {

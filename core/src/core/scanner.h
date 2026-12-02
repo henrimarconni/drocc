@@ -33,6 +33,7 @@ int peeknextch(SrcScanner* scanner);
  If matching failed, returns false and rewinds back to original position
 */
 bool match_str(SrcScanner* scanner, bstr str);
+void skip_space_except_newlines(SrcScanner* scanner);
 void skip_space(SrcScanner* scanner);
 
 /**
