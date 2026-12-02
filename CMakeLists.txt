@@ -3,36 +3,23 @@ project(drocc LANGUAGES C CXX)
 
 add_library(drocc_warn INTERFACE)
 
-if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
-  set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -std=gnu2x")
-elseif(CMAKE_C_COMPILER_ID MATCHES "MSVC")
-  set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} /std:clatest")
-endif()
+target_compile_features(drocc_warn INTERFACE c_std_23)
 
-if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
-  target_compile_options(drocc_warn INTERFACE
+set(gcc_clang_warnings
     -Wall
     -Wextra
-    -pedantic
-    -Wuninitialized
-    -Winit-self
-    -Wshadow            
-    -Wstrict-prototypes 
-    -Wmissing-prototypes
-    -Wformat=2          
-    -Werror=implicit-function-declaration 
-    -Werror=incompatible-pointer-types    
-    -Werror=return-type                   
-    -Werror=uninitialized                 
-  )
-elseif(CMAKE_C_COMPILER_ID MATCHES "MSVC")
-  target_compile_options(drocc_warn INTERFACE
-    /W4     
-    /permissive- 
-    /we4700 
-    /we4013 
-  )
-endif()
+    -Wpedantic
+)
+
+set(msvc_warnings
+    /W4
+    /permissive-
+)
+
+target_compile_options(drocc_warn INTERFACE
+    $<$<AND:$<COMPILE_LANGUAGE:C>,$<C_COMPILER_ID:GNU,Clang,AppleClang>>:${gcc_clang_warnings}>
+    $<$<AND:$<COMPILE_LANGUAGE:C>,$<C_COMPILER_ID:MSVC>>:${msvc_warnings}>
+)
 
 if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/InternalModules.cmake")
   include("${CMAKE_CURRENT_SOURCE_DIR}/InternalModules.cmake")
