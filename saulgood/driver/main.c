@@ -12,7 +12,7 @@
 
 typedef enum { SGCLI_INVALID_ARG = -1, SGCLI_FILE_DOESNT_EXIST = -2 } SGCLIError;
 
-static void parse_args(bstr* outfile, InputFiles* files) {
+static void parse_args(bstr* outfile, InputFiles* files, bool* add_line_no) {
   char ch;
   ParsedOpt popt;
   while (ce_getopt(&ch, &popt)) {
@@ -23,6 +23,10 @@ static void parse_args(bstr* outfile, InputFiles* files) {
     }
     case 'h': {
       ce_printhelp();
+      break;
+    }
+    case 't': {
+      *add_line_no = true;
       break;
     }
     case CE_PLAIN_VALUE: {
@@ -53,6 +57,7 @@ int main(int argc, char** argv) {
   ce_add_meta("saulgood", "A clever C/C++ unit testing dsl", "./saulgood unittest.test -o out.c");
   ce_addopt("output", 'o', 's', "Specify output file");
   ce_addopt("directory", 'd', 's', "Walks a directory and amalgamates all tests together");
+  ce_addopt("track-line", 't', 0, "Add line tracking to the output code. (using #line)");
   ce_addopt("help", 'h', 0, "Print help message");
 
   jmp_buf onerror;
@@ -63,8 +68,9 @@ int main(int argc, char** argv) {
 
   InputFiles files = {0};
   bstr outfile = NULL;
+  bool add_line_no = false;
 
-  parse_args(&outfile, &files);
+  parse_args(&outfile, &files, &add_line_no);
 
   SourceManager* sman = sman_new();
   VMEMArena* arena = vmarena_new(128 * 1024);
@@ -74,7 +80,7 @@ int main(int argc, char** argv) {
   SGCodegen c = {0};
   if (setjmp(onerror) == 0) {
     parse_files(&state, sman, files, &onerror);
-    generate_code(&c, &state, false);
+    generate_code(&c, &state, add_line_no);
     emit_output(&c, outfile);
   }
   codegen_destroy(&c);
