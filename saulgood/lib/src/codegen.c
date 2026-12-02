@@ -40,7 +40,8 @@ static void gen_from_test(SGCodegen* c, Test* test) {
   SMSpanInfo info = sman_info(c->sman, test->name.span);
   appendf(&c->output, "\n// %s : %s\nEXTERN_C void %s(void);\n", test->desc.sv, test->group.sv,
           test->name.sv);
-  appendf(&c->output, "#line %d\n", info.row);
+  if (c->add_line_num)
+    appendf(&c->output, "#line %d\n", info.row);
   appendf(&c->output, "EXPORT_API void %s(void) {%s}\n", test->name.sv, test->body.sv);
   c->test_len++;
 }
@@ -50,7 +51,8 @@ static void gen_from_node(SGCodegen* c, SGCodegenNode* node) {
   case CG_CBLOCK:
     SMSpanInfo info = sman_info(c->sman, node->c_code.span);
     // $c { 's line no = info.row, actual code line no = info.row + 1
-    appendf(&c->output, "\n#line %d", info.row + 1);
+    if (c->add_line_num)
+      appendf(&c->output, "\n#line %d", info.row + 1);
     append_sv(&c->output, node->c_code.sv);
     break;
   case CG_TEST:
@@ -84,9 +86,10 @@ char runner_api_code[] = {
 #include "sg_api_data.inc"
     , '\0'};
 
-void generate_code(SGCodegen* c, ParserState* state) {
+void generate_code(SGCodegen* c, ParserState* state, bool add_line_num) {
   c->sman = state->sman;
   c->test_len = 0;
+  c->add_line_num = add_line_num;
 
   append_str(&c->output, runner_api_code);
 

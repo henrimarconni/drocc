@@ -74,7 +74,7 @@ int main(int argc, char** argv) {
   SGCodegen c = {0};
   if (setjmp(onerror) == 0) {
     parse_files(&state, sman, files, &onerror);
-    generate_code(&c, &state);
+    generate_code(&c, &state, false);
     emit_output(&c, outfile);
   }
   codegen_destroy(&c);

@@ -9,9 +9,10 @@ typedef struct {
   StringBuilder output;
   SourceManager* sman;
   size_t test_len;
+  bool add_line_num;
 } SGCodegen;
 
-void generate_code(SGCodegen* c, ParserState* state);
+void generate_code(SGCodegen* c, ParserState* state, bool add_line_num);
 void codegen_destroy(SGCodegen* c);
 
 #endif
