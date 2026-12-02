@@ -1,7 +1,14 @@
+#include <stdalign.h>
 $c {
   #include "Support/Arena.h"
+  #include <iostream>
 }
-$test "Arena test 1" : arena(ar1) {
-  silc::ArenaAllocator alloc;
-  alloc.allocate(12, 8);
+$test "Arena test 1" : arena(arena1) {
+  skuld::ArenaAllocator alloc;
+
+  for (int i = 0; i <= 100000; i++) {
+    int* ptr = static_cast<int*>(alloc.allocate(sizeof(int), alignof(int)));
+    *ptr = i;
+    std::cout << "Ptr: " << ptr << " Val: " << *ptr << std::endl;
+  }
 }

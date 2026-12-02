@@ -134,11 +134,25 @@ static void parse_opt(const Opt* opt, ParsedOpt* popt) {
     break;
   }
   case 'd': {
-    parse_int(&popt->d, ce_data.argv[ce_data.curr++]);
+    int res = parse_int(&popt->d, ce_data.argv[ce_data.curr++]);
+    if (res < 0) {
+      throw_cli_diag(
+          ERROR,
+          "invalid input `%s` for argument `--%s`, expected an integer",
+          ce_data.argv[ce_data.curr - 1],
+          opt->longhand);
+    }
     break;
   }
   case 'f': {
-    parse_float(&popt->f, ce_data.argv[ce_data.curr++]);
+    int res = parse_float(&popt->f, ce_data.argv[ce_data.curr++]);
+    if (res < 0) {
+      throw_cli_diag(
+          ERROR,
+          "invalid input `%s` for argument `--%s`, expected a float",
+          ce_data.argv[ce_data.curr - 1],
+          opt->longhand);
+    }
     break;
   }
   default: {

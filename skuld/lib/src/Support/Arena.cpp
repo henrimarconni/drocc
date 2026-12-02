@@ -13,7 +13,7 @@
 
 #include "Support/Arena.h"
 
-namespace silc {
+namespace skuld {
 
 namespace {
 std::size_t os_page_size() noexcept {
@@ -102,4 +102,4 @@ void *ArenaAllocator::commitAllocate(std::size_t bytes, std::size_t alignment) {
   return ptr;
 }
 
-} // namespace silc
+} // namespace skuld

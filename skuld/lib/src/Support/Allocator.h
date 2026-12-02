@@ -14,7 +14,7 @@
     std::abort();                                                              \
   } while (0)
 
-namespace silc {
+namespace skuld {
 
 template <typename A>
 concept Allocator =
@@ -23,6 +23,6 @@ concept Allocator =
       { alloc.deallocate(ptr) } noexcept -> std::same_as<void>;
     };
 
-} // namespace silc
+} // namespace skuld
 
 #endif

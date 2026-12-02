@@ -6,7 +6,7 @@
 #include <cstdint>
 #include <cstdlib>
 
-namespace silc {
+namespace skuld {
 
 class ArenaAllocator {
   std::byte *base_ = nullptr;
@@ -38,16 +38,16 @@ public:
 
     if (static_cast<std::size_t>(committed_ - cur_) >= padding + bytes) {
       void *ptr = cur_ + padding;
-      cur_ = reinterpret_cast<std::byte *>(offset);
+      cur_ = reinterpret_cast<std::byte *>(offset + bytes);
       return ptr;
     }
 
     return commitAllocate(bytes, alignment);
   }
 
-  void deallocate(void *, std::size_t, std::size_t) noexcept {}
+  void deallocate(void *) noexcept {}
   void reset() noexcept { cur_ = base_; }
 };
 
-} // namespace silc
+} // namespace skuld
 #endif

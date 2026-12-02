@@ -17,7 +17,7 @@ int main(int argc, char** argv) {
   ce_addopt("help", 'h', 0, "Print help");
   ce_addopt("run-fn", 'g', 's', "Runs a test from a specific library and exits");
   ce_addopt("jobs", 'j', 'd', "Specify maximum concurrent jobs");
-  ce_addopt("show-output", 'p', 0, "Print the test output without capturing it");
+  ce_addopt("show-output", 'o', 0, "Print the test output without capturing it");
   ce_addopt("timeout-ms", 't', 'd', "Set maximum timeout (in milliseconds)");
 
   jmp_buf onerror;
