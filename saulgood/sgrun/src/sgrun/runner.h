@@ -1,9 +1,11 @@
 #ifndef SG_RUNNER_H
 #define SG_RUNNER_H
 
+#include <stdbool.h>
 #include "core/stringdef.h"
 #include "core/vec.h"
 #include "loader.h"
+#include "sgrun/sgprinter.h"
 #include <stddef.h>
 #include <stdint.h>
 
@@ -17,6 +19,7 @@ typedef struct {
 
 typedef struct SGRunnerOptions {
   SGTestLib lib;
+  SGPrinter printer;
   bstr runner_exe;
   bool show_output;
   uint32_t max_jobs;

@@ -16,7 +16,7 @@ target_link_libraries(
 
 find_package(Python3 REQUIRED)
 
-set(SG_API_PATH "${CMAKE_SOURCE_DIR}/sgrun/src/sgrun/sg_api.h")
+set(SG_API_PATH "${CMAKE_SOURCE_DIR}/saulgood/sgrun/src/sgrun/sg_api.h")
 set(SG_API_EMBEDDED "${CMAKE_CURRENT_BINARY_DIR}/sg_api_data.inc")
 
 add_custom_command(
