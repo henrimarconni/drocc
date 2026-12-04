@@ -39,8 +39,6 @@ static void sg_test_lib(SGRunnerOptions* rs) {
   sgjs_free(&sched);
   sgprint_lib_result(&rs->printer);
   vmarena_free(arena);
-
-  rs->success = rs->printer.failed > 0 ? false : true;
 }
 
 void execute_args(SGRunnerOptions* rs) {

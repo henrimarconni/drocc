@@ -23,8 +23,8 @@ static void parse_test_info(bstr str, int* tests_len, bstr* name) {
 }
 
 void validate_args(SGRunnerOptions* rs) {
-  if (rs->test_ids.n > 0 && rs->test_libs.n != 0)
-    throw_cli_diag(ERROR, "extra libraries specified");
+  if (rs->test_ids.n > 0 && rs->test_libs.n > 0)
+    throw_cli_diag(ERROR, "test libraries and -g option cannot be specified together");
 }
 
 void free_sgrun_opts(SGRunnerOptions* rs) {

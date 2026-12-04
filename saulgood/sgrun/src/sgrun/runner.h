@@ -26,7 +26,6 @@ typedef struct SGRunnerOptions {
   uint32_t timeout;
   vec(bstr) test_libs;
   vec(TestNameIDPair) test_ids;
-  bool success;
 } SGRunnerOptions;
 
 void free_sgrun_opts(SGRunnerOptions* rs);
