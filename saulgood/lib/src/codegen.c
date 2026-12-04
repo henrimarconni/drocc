@@ -49,11 +49,11 @@ static void gen_from_test(SGCodegen* c, Test* test) {
 static void gen_from_node(SGCodegen* c, SGCodegenNode* node) {
   switch (node->type) {
   case CG_CBLOCK:
-    SMSpanInfo info = sman_info(c->sman, node->c_code.span);
+    SMSpanInfo info = sman_info(c->sman, node->span);
     // $c { 's line no = info.row, actual code line no = info.row + 1
     if (c->add_line_num)
       appendf(&c->output, "\n#line %d", info.row + 1);
-    append_sv(&c->output, node->c_code.sv);
+    append_sv(&c->output, node->c_block);
     break;
   case CG_TEST:
     gen_from_test(c, &node->test);
@@ -61,43 +61,37 @@ static void gen_from_node(SGCodegen* c, SGCodegenNode* node) {
   }
 }
 
-static void gen_from_file(SGCodegen* c, TestFile* file) {
-  for (size_t i = 0; i < file->nodes.n; i++)
-    gen_from_node(c, &file->nodes.get[i]);
-}
-
-static void declare_test_list(SGCodegen* c, ParserState* state) {
+static void declare_test_list(SGCodegen* c, Parser* p) {
   append_str(&c->output, "\nEXPORT_API struct SGTest saulgood_tests[] = {\n");
-  for (size_t i = 0; i < state->files.n; i++) {
-    TestFile file = state->files.get[i];
-    for (size_t j = 0; j < file.nodes.n; j++) {
-      SGCodegenNode node = file.nodes.get[j];
-      if (node.type == CG_CBLOCK)
-        continue;
-      appendf(&c->output, "  {\"%s\", \"%s\", %s, &%s},\n", node.test.name.sv, node.test.group.sv,
-              node.test.desc.sv, node.test.name.sv);
-    }
+
+  for (size_t j = 0; j < p->nodes.n; j++) {
+    SGCodegenNode node = p->nodes.get[j];
+    if (node.type == CG_CBLOCK)
+      continue;
+
+    appendf(&c->output, "  {\"%s\", \"%s\", %s, &%s},\n", node.test.name.sv, node.test.group.sv,
+            node.test.desc.sv, node.test.name.sv);
   }
+
   append_str(&c->output, "};\n");
 }
 
-// #embed doesnt null terminate
 char runner_api_code[] = {
 #include "sg_api_data.inc"
     , '\0'};
 
-void generate_code(SGCodegen* c, ParserState* state, bool add_line_num) {
-  c->sman = state->sman;
+void generate_code(SGCodegen* c, Parser* p, bool add_line_num) {
+  c->sman = p->sman;
   c->test_len = 0;
   c->add_line_num = add_line_num;
 
   append_str(&c->output, runner_api_code);
 
-  for (size_t i = 0; i < state->files.n; i++)
-    gen_from_file(c, &state->files.get[i]);
+  for (size_t i = 0; i < p->nodes.n; i++)
+    gen_from_node(c, &p->nodes.get[i]);
 
   append_str(&c->output, "\n#ifdef __cplusplus\nextern \"C\" {\n#endif\n");
-  declare_test_list(c, state);
+  declare_test_list(c, p);
   appendf(&c->output, "\nEXPORT_API uint32_t sg_test_len = %d;\n", c->test_len);
   append_str(&c->output, "\n#ifdef __cplusplus\n}\n#endif\n");
 

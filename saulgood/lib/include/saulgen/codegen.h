@@ -12,7 +12,7 @@ typedef struct {
   bool add_line_num;
 } SGCodegen;
 
-void generate_code(SGCodegen* c, ParserState* state, bool add_line_num);
+void generate_code(SGCodegen* c, Parser* p, bool add_line_num);
 void codegen_destroy(SGCodegen* c);
 
 #endif

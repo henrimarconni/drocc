@@ -68,7 +68,6 @@ static void pump_pipe(SGTestCtx* ctx, REPROC_STREAM str, StringBuilder* b) {
     return;
   }
 
-  printf("%d\n", n);
   vec_resize(*b, b->n + n);
   memcpy(b->get + b->n, buf, n);
 }

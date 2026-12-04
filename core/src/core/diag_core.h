@@ -10,7 +10,7 @@
 #include "core/stringdef.h"
 #include "core/stringdef.h"
 #include <stddef.h>
-#include <stdio.h>
+#include <stdarg.h>
 
 #define ERROR_STR ANSI_RED "error: " ANSI_RESET
 #define WARN_STR ANSI_YELLOW "warn: " ANSI_RESET

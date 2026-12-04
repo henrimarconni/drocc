@@ -3,3 +3,4 @@ docs
 .cache
 compile_commands.json
 run.sh
+.clangd

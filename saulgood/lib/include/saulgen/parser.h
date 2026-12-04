@@ -8,8 +8,6 @@
 #include "core/stringdef.h"
 #include <setjmp.h>
 
-typedef vec(bstr) InputFiles;
-
 
 typedef enum {
   TOK_BLOCK, // full C code block is considered a single token
@@ -41,26 +39,23 @@ typedef enum {
 typedef struct {
   union {
     Test test;
-    SGToken c_code;
+    StringView c_block;
   };
+  Span span;
   CGenNodeType type;
 } SGCodegenNode;
 
 typedef struct {
   vec(SGCodegenNode) nodes;
   SrcScanner scanner;
-} TestFile;
-
-typedef struct {
-  vec(TestFile) files;
   DiagEngine engine;
   VMEMArena* arena;
   SourceManager* sman;
-} ParserState;
+} Parser;
 
 
-void parse_files(ParserState* state, SourceManager* sman, InputFiles files, jmp_buf* onerror);
-void parser_free(ParserState* state);
+void parse(Parser* p, SourceManager* sman, bstr file, jmp_buf* onerror);
+void parser_free(Parser* p);
 
 
 #endif

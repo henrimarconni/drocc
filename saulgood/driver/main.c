@@ -1,8 +1,8 @@
 #include "core/ce_getopt.h"
+#include "core/diag_core.h"
 #include "core/fs.h"
 #include "core/srcman.h"
 #include "core/stringdef.h"
-#include "core/vec.h"
 #include "core/vmem_arena.h"
 #include "saulgen/codegen.h"
 #include "saulgen/parser.h"
@@ -12,7 +12,7 @@
 
 typedef enum { SGCLI_INVALID_ARG = -1, SGCLI_FILE_DOESNT_EXIST = -2 } SGCLIError;
 
-static void parse_args(bstr* outfile, InputFiles* files, bool* add_line_no) {
+static void parse_args(bstr* outfile, bstr* input, bool* add_line_no) {
   char ch;
   ParsedOpt popt;
   while (ce_getopt(&ch, &popt)) {
@@ -30,15 +30,19 @@ static void parse_args(bstr* outfile, InputFiles* files, bool* add_line_no) {
       break;
     }
     case CE_PLAIN_VALUE: {
-      vec_push(*files, popt.s);
+      if (*input)
+        throw_cli_diag(
+            ERROR, "input file `%s` already specified. note: you also added another input file: %s",
+            *input, popt.s);
+      *input = popt.s;
       break;
     }
     default:
       throw_cli_diag(ERROR, "invalid argument: %c", ch);
     }
   }
-  if (files->n == 0)
-    exit(0);
+  if (!*input)
+    throw_cli_diag(ERROR, "no input file specified");
 }
 
 static int emit_output(SGCodegen* c, bstr outfile) {
@@ -66,26 +70,25 @@ int main(int argc, char** argv) {
     return -1;
   }
 
-  InputFiles files = {0};
+  bstr input = NULL;
   bstr outfile = NULL;
   bool add_line_no = false;
 
-  parse_args(&outfile, &files, &add_line_no);
+  parse_args(&outfile, &input, &add_line_no);
 
   SourceManager* sman = sman_new();
   VMEMArena* arena = vmarena_new(128 * 1024);
-  ParserState state = {0};
-  state.arena = arena;
+  Parser p = {0};
+  p.arena = arena;
 
   SGCodegen c = {0};
   if (setjmp(onerror) == 0) {
-    parse_files(&state, sman, files, &onerror);
-    generate_code(&c, &state, add_line_no);
+    parse(&p, sman, input, &onerror);
+    generate_code(&c, &p, add_line_no);
     emit_output(&c, outfile);
   }
   codegen_destroy(&c);
-  parser_free(&state);
+  parser_free(&p);
   vmarena_free(arena);
-  vec_destroy(files);
   sman_free(sman);
 }
